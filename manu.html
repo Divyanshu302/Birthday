@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Birthday Surprise</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #fafafa, #e0e0e0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Comic Sans MS', cursive;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    h1 {
+      margin-top: 40px;
+      font-size: 2.5rem;
+      color: #d62828;
+      text-align: center;
+      z-index: 10;
+      position: relative;
+    }
+
+    /* 🎂 Cake */
+    .cake {
+      position: relative;
+      margin-top: 30px;
+      width: 200px;
+      height: 200px;
+      transition: transform 1s ease-in-out;
+      z-index: 10;
+    }
+
+    .layer {
+      position: absolute;
+      background: #ff6b6b;
+      border-radius: 10px;
+      transition: transform 1s ease-in-out;
+    }
+
+    .layer1 { width: 200px; height: 60px; bottom: 0; left: 0; }
+    .layer2 { width: 160px; height: 50px; bottom: 60px; left: 20px; background: #ffa69e; }
+    .layer3 { width: 120px; height: 40px; bottom: 110px; left: 40px; background: #fcbf49; }
+
+    .candle {
+      position: absolute;
+      width: 10px;
+      height: 40px;
+      background: #2a9d8f;
+      left: 50%;
+      bottom: 150px;
+      transform: translateX(-50%);
+      cursor: pointer;
+      transition: opacity 1s ease-in-out;
+    }
+
+    .flame {
+      position: absolute;
+      width: 10px;
+      height: 20px;
+      background: radial-gradient(circle, #ffdd57 0%, #ff9f1c 70%);
+      border-radius: 50%;
+      top: -20px;
+      left: 0;
+      animation: flicker 0.3s infinite alternate;
+    }
+
+    @keyframes flicker {
+      from { transform: scale(1) translateY(0px); opacity: 1; }
+      to { transform: scale(1.2) translateY(-2px); opacity: 0.8; }
+    }
+
+    .clickme {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: #264653;
+      z-index: 10;
+      position: relative;
+    }
+
+    .message {
+      margin: 40px auto;
+      font-size: 1.3rem;
+      color: #1d3557;
+      display: none;
+      text-align: center;
+      max-width: 80%;
+      line-height: 1.6;
+      z-index: 10;
+      position: relative;
+      background: rgba(255,255,255,0.85);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    /* 🎂 Cutting Effect */
+    .cut .layer1 { transform: translateX(-60px) rotate(-5deg); }
+    .cut .layer2 { transform: translateX(60px) rotate(5deg); }
+    .cut .layer3 { transform: translateX(-40px) rotate(-5deg); }
+    .cut .candle { opacity: 0; }
+
+    canvas.petals {
+      position: fixed;
+      pointer-events: none;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+    }
+
+    /* 🖼 Stickers */
+    .sticker {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 8px solid white;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+      animation: float 6s ease-in-out infinite;
+      filter: contrast(1.2) brightness(1.1) saturate(1.4);
+      transition: all 1.5s ease-in-out;
+      z-index: 50;
+    }
+
+    .sticker:hover {
+      transform: scale(1.3) rotate(10deg);
+      filter: contrast(1.6) brightness(1.2) saturate(1.6);
+      z-index: 60;
+    }
+
+    @keyframes float {
+      0%   { transform: translateY(0px) rotate(var(--angle, 0deg)); }
+      50%  { transform: translateY(-25px) rotate(calc(var(--angle, 0deg) + 4deg)); }
+      100% { transform: translateY(0px) rotate(var(--angle, 0deg)); }
+    }
+
+    /* 📌 Footer */
+    footer {
+      position: fixed;
+      bottom: 10px;
+      width: 100%;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #555;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🖼 Stickers -->
+  <img src="./IMG_8725.PNG" class="sticker" alt="Sticker1">
+  <img src="./IMG_4256_Original.jpg" class="sticker" alt="Sticker2">
+  <img src="./IMG_3961_Original.jpg" class="sticker" alt="Sticker3">
+  <img src="./IMG_3265_Original.jpg" class="sticker" alt="Sticker4">
+  <img src="./IMG_0481.jpg" class="sticker" alt="Sticker5">
+
+  <!-- 🎂 Cake -->
+  <h1>Happiest Birthday Cutie 🎉</h1>
+  <div class="cake" id="cake">
+    <div class="layer layer1"></div>
+    <div class="layer layer2"></div>
+    <div class="layer layer3"></div>
+    <div class="candle" onclick="revealMessage()">
+      <div class="flame"></div>
+    </div>
+  </div>
+  <div class="clickme">(Click the candle!)</div>
+
+  <div class="message" id="message">
+    Happiest Birthday Manu Tyagi 💖🎂.<br/><br/>
+    You are another year older, another year wiser, and another year more beautiful.  
+    I wish that I could celebrate it with you.  
+    May all your wishes come true and you become the most successful girl I have ever met.  
+    There’s a whole world out there waiting for you, great cities and art and music, genuine beauty—  
+    and you deserve to have all of it.  
+    I promise to be by your side always, always, and always.  
+    Whenever you need, I’ll be there—whether as your strength, support, or whatever you consider.  
+    Never settle for less.  
+    <br/><br/>
+    🌸 Have the best years ahead 🌸
+  </div>
+
+  <canvas class="petals" id="petals-canvas"></canvas>
+
+  <!-- 🎵 Background Music -->
+  <audio autoplay loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-sunny.mp3" type="audio/mpeg">
+    Your browser does not support the audio tag.
+  </audio>
+
+  <!-- 📌 Footer -->
+  <footer>
+    © 2025 Divyanshu Rawat. All rights reserved.
+  </footer>
+
+  <script>
+    const stickers = document.querySelectorAll(".sticker");
+
+    // scatter stickers randomly at first across full page (not over cake)
+    function scatterStickers() {
+      stickers.forEach(sticker => {
+        let x = Math.random() * (window.innerWidth - 200);
+        let y = Math.random() * (window.innerHeight - 300) + 200; // start below header/cake
+        let angle = Math.floor(Math.random() * 20) - 10;
+        sticker.style.left = `${x}px`;
+        sticker.style.top = `${y}px`;
+        sticker.style.setProperty("--angle", `${angle}deg`);
+      });
+    }
+    scatterStickers();
+
+    function revealMessage() {
+      const msg = document.getElementById("message");
+      const cake = document.getElementById("cake");
+      msg.style.display = "block";
+      cake.classList.add("cut");
+
+      // move stickers upward smoothly (above cake but not covering it)
+      stickers.forEach(sticker => {
+        sticker.style.top = `${Math.random() * (window.innerHeight * 0.25)}px`;
+        sticker.style.left = `${Math.random() * (window.innerWidth - 200)}px`;
+      });
+
+      // 🌹 Rose Petals Animation
+      const canvas = document.getElementById("petals-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const petals = [];
+      for (let i = 0; i < 50; i++) {
+        petals.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          size: Math.random() * 15 + 10,
+          speed: Math.random() * 2 + 1,
+          drift: Math.random() * 2 - 1
+        });
+      }
+
+      function drawPetal(p) {
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.size * 0.6, p.size, Math.PI / 4, 0, 2 * Math.PI);
+        ctx.fillStyle = "rgba(220, 20, 60, 0.8)";
+        ctx.fill();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        petals.forEach(p => {
+          p.y += p.speed;
+          p.x += p.drift;
+          if (p.y > canvas.height) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          drawPetal(p);
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
